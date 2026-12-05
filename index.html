@@ -157,6 +157,8 @@ td:last-child{text-align:left;font-weight:700;white-space:nowrap}
   </table>
 
   <h2>تفاصيل الطلب</h2>
+  <label for="cphone">رقم هاتفك (واتساب) حتى يراسلك السائق</label>
+  <input id="cphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXXX">
   <label for="from">من وين؟</label><select id="from"></select>
   <label for="to">وين تريد توصل؟</label><select id="to"></select>
   <label for="addr">عنوان دقيق أو أقرب نقطة دالة</label><input id="addr">
@@ -277,6 +279,15 @@ var OTHER = "منطقة ثانية (اكتب اسمها)";
 
 // ===== تسجيل الدخول (يُحفظ على جهاز الزبون) =====
 var profile = null;
+function toEnDigits(t){ return t.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}); }
+function normPhone(raw){
+  var d = toEnDigits(raw).replace(/\D/g,"");
+  if(d.indexOf("964")===0) d = d.slice(3);
+  if(d.charAt(0)==="0") d = d.slice(1);
+  if(!/^7\d{9}$/.test(d)) return null;
+  return {local:"0"+d, intl:"964"+d};
+}
+function waLink(intl, text){ return "https://wa.me/" + intl + "?text=" + encodeURIComponent(text); }
 function loadProfile(){ try{ var v = localStorage.getItem("khidma_profile"); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
 function saveProfile(p){ try{ localStorage.setItem("khidma_profile", JSON.stringify(p)); }catch(e){} }
 function clearProfile(){ try{ localStorage.removeItem("khidma_profile"); }catch(e){} }
@@ -309,6 +320,7 @@ document.getElementById("logout").addEventListener("click", function(){
   render();
 });
 profile = loadProfile();
+try{ var sp = localStorage.getItem("khidma_phone"); if(sp) document.getElementById("cphone").value = sp; }catch(e){}
 if(profile){ profile = {name:profile.name}; saveProfile(profile); }
 document.getElementById("lname").addEventListener("keydown", function(e){ if(e.key === "Enter") document.getElementById("enter").click(); });
 render();
@@ -534,34 +546,43 @@ sendBtn.addEventListener("click", async function(){
   if(to === OTHER) to = document.getElementById("toOther").value.trim();
   var addr = document.getElementById("addr").value.trim();
   var desc = document.getElementById("desc").value.trim();
+  var ph = normPhone(document.getElementById("cphone").value);
+  if(!ph){ show("اكتب رقم هاتفك الصحيح (مثال: 07XXXXXXXXX) حتى يراسلك السائق على واتساب.", "err"); return; }
+  try{ localStorage.setItem("khidma_phone", ph.local); }catch(e){}
   if(!chosen){ show("اختر نوع الخدمة أولاً.", "err"); return; }
   if(!name || !from || !to || !desc){ show("عبّي كل الحقول (وإذا اخترت منطقة ثانية اكتب اسمها).", "err"); return; }
   sendBtn.disabled = true; show("جاري الإرسال...", "ok");
   var mapsView = myLoc ? "https://www.google.com/maps?q=" + myLoc.lat + "," + myLoc.lng : "";
   var mapsDir = myLoc ? "https://www.google.com/maps/dir/?api=1&destination=" + myLoc.lat + "," + myLoc.lng : "";
   var actions = [];
-  if(myLoc) actions.push({action:"view", label:"اتجاهات للزبون", url:mapsDir, clear:false});
+  var hi = "أهلاً " + name + "، أنا السائق من احنا بخدمتك. ";
+  var waArrived = waLink(ph.intl, hi + "وصلت 🚗 أنا عند بابك، تفضل.");
+  var waSoon = waLink(ph.intl, hi + "استلمت طلبك، وأوصلك خلال 5 دقايق 🚗");
+  actions.push({action:"view", label:"وصلت 🚗 (واتساب)", url:waArrived});
+  actions.push({action:"view", label:"خلال 5 دقايق", url:waSoon});
+  if(myLoc) actions.push({action:"view", label:"اتجاهات للزبون", url:mapsDir});
   var body = {
     topic: NTFY_TOPIC,
     title: "طلب جديد (الزبير): " + chosen,
-    message: "الاسم: " + name + "\nمن: " + from + "\nإلى: " + to + "\nعنوان دقيق: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالوقت المطلوب: خلال 10 دقايق" + "\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView : ""),
+    message: "الاسم: " + name + "\nالهاتف: " + ph.local + "\n(اضغط الإشعار لمراسلته واتساب)\nمن: " + from + "\nإلى: " + to + "\nعنوان دقيق: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالوقت المطلوب: خلال 10 دقايق" + "\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView : ""),
     priority: 4,
+    click: waArrived,
     actions: actions,
     tags: ["bell"]
   };
   try{
     if(FB.ready && !FB.owner){
       askNotif();
-      await sendCust("طلب جديد: " + chosen + "\nمن: " + from + "\nإلى: " + to + "\nعنوان: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView + "\nاتجاهات: " + mapsDir : ""), "order");
+      await sendCust("طلب جديد: " + chosen + "\nالهاتف: " + ph.local + "\nواتساب: " + waLink(ph.intl, hi + "وصلت 🚗 أنا عند بابك، تفضل.") + "\nمن: " + from + "\nإلى: " + to + "\nعنوان: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView + "\nاتجاهات: " + mapsDir : ""), "order");
     } else {
       var r = await fetch("https://ntfy.sh", {method:"POST", body: JSON.stringify(body)});
       if(!r.ok) throw new Error("fail");
     }
     if(SHEETS_URL){
-      try{ fetch(SHEETS_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({name:name, service:chosen, from:from, to:to, addr:addr, desc:desc, fare:2500, map:(myLoc ? "https://www.google.com/maps?q=" + myLoc.lat + "," + myLoc.lng : "")})}); }catch(e2){}
+      try{ fetch(SHEETS_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({name:name, phone:ph.local, service:chosen, from:from, to:to, addr:addr, desc:desc, fare:2500, map:(myLoc ? "https://www.google.com/maps?q=" + myLoc.lat + "," + myLoc.lng : "")})}); }catch(e2){}
     }
     document.getElementById("driverBox").hidden = false;
-    show("وصل طلبك. السائق يوصلك خلال 10 دقايق تقريباً، وتقدر تتواصل ويا السائق من الرقم تحت.", "ok");
+    show("وصل طلبك. السائق يوصلك خلال 10 دقايق تقريباً، وراح يراسلك السائق على واتساب، وتقدر تتواصل وياه من الرقم تحت.", "ok");
     addHist({service:chosen, from:from, to:to, addr:addr, desc:desc, time:new Date().toLocaleString("ar-IQ",{dateStyle:"short",timeStyle:"short"})});
     ["addr","desc","from","to","fromOther","toOther"].forEach(function(id){ document.getElementById(id).value = ""; });
     document.getElementById("fromOther").style.display = "none";
