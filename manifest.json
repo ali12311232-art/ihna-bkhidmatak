@@ -1,0 +1,32 @@
+{
+  "name": "احنا بخدمتك",
+  "short_name": "احنا بخدمتك",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "اطلب توصيلة أو توصيل أغراض داخل الزبير",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f6b4f",
+  "theme_color": "#0f6b4f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

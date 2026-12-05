@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>احنا بخدمتك - الزبير</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<meta name="theme-color" content="#0f6b4f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="احنا بخدمتك">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14231d;--muted:#5c6f66;--line:#d5dfd9;--brand:#0f6b4f;--brand-ink:#fff;--accent:#f2b134;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1714;--card:#16231e;--ink:#e8f1ec;--muted:#9bb0a5;--line:#2a3d35;--brand:#2fb88a;--brand-ink:#06150f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+
+body{background:var(--bg) radial-gradient(circle at 20% 0%,color-mix(in srgb,var(--brand) 18%,transparent),transparent 45%),radial-gradient(circle at 90% 30%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 40%);background-attachment:fixed}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 22px;margin-bottom:8px;color:#fff;background:linear-gradient(180deg,#0a4f3a 0%,#0f6b4f 38%,#1d8f69 100%);box-shadow:0 8px 24px rgba(15,107,79,.25)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(242,177,52,.35),transparent 45%),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px);pointer-events:none}
+.hero>*{position:relative}
+.hero h1{color:#fff;font-size:38px;margin:0 0 2px;text-align:center;letter-spacing:.5px}
+.hero .tag,.hero .welcome{text-align:center}
+.gate{display:block;width:100%;height:auto;margin:-6px 0 6px}
+.hello{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font-weight:700;color:#fff;text-align:center}
+.icons{font-size:28px;letter-spacing:10px;opacity:.95}
+.tag{margin:0 0 12px;color:#ffe3a3;font-weight:700}
+.welcome{margin:0;line-height:1.9;font-size:15px;color:#f1fbf6}
+
+.sub{margin:0 0 20px;color:var(--muted)}
+h2{font-size:18px;margin:24px 0 10px}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 12px;text-align:right;font:inherit;color:inherit;cursor:pointer}
+.svc b{display:block;font-size:16px}.svc span{color:var(--muted);font-size:14px}
+.svc[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--card))}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,textarea,select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+.send{margin-top:20px;width:100%;border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700;font-size:18px;padding:14px;cursor:pointer}
+.send:disabled{opacity:.6}
+.msg{margin:10px 0 0;min-height:1.5em;font-weight:600}
+.err{color:#c0392b}.ok{color:var(--brand)}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.contact a{display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--brand);color:var(--brand)}.contact .wa{background:var(--brand);color:var(--brand-ink)}
+.founder{margin-top:14px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));border-radius:14px;padding:12px 14px}.founder p{margin:6px 0 0}
+.who{margin:14px 0 0;color:var(--muted)}.link{background:none;border:0;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.h-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.h-item .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.h-item .time{color:var(--muted);font-weight:400;font-size:13px}
+.h-item p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.h-item .again{margin-top:8px}
+.empty{color:var(--muted);margin:0}
+.locbtn{margin-top:10px;width:100%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px dashed var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+#mapBox{margin-top:8px}#mapBox iframe{width:100%;height:240px;border:1px solid var(--line);border-radius:12px;background:var(--card)}#mapBox a{display:block;margin-top:6px;color:var(--brand);font-weight:600;text-align:center}
+.chat{height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.bubble{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6}
+.bubble.mine{align-self:flex-start;background:var(--brand);color:var(--brand-ink)}
+.bubble.theirs{align-self:flex-end;background:color-mix(in srgb,var(--line) 70%,var(--card))}
+.bubble a{color:inherit;font-weight:700;text-decoration:underline;display:block}
+.bubble .t{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.chatrow{display:flex;gap:8px;margin-top:8px}.chatrow input{flex:1}
+.chatrow button,.quick button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--brand);color:var(--brand-ink);padding:0 16px;cursor:pointer}
+.quick{display:flex;gap:8px;margin-top:8px}.quick button{flex:1;padding:10px;background:var(--accent);color:#14231d}
+.conv{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}
+.conv b{display:block}.conv span{color:var(--muted);font-size:14px}.conv .dot{color:#c0392b;font-weight:700}
+.banner{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;z-index:50;background:var(--accent);color:#14231d;font-weight:700;font-size:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;background:#14231d;color:#fff}
+.banner[hidden]{display:none}
+.driver{margin-top:12px;padding:12px 14px;border:2px solid var(--brand);border-radius:14px;background:color-mix(in srgb,var(--brand) 10%,var(--card))}.driver b{display:block;margin-bottom:8px}.driver .contact{margin-top:0}.driver .num{direction:ltr;unicode-bidi:embed;font-weight:700}
+.note{margin-top:14px;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+td:last-child{text-align:left;font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <svg class="gate" viewBox="0 0 360 210" role="img" aria-label="مدخل الزبير">
+      <defs>
+        <linearGradient id="gStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9dcc0"/><stop offset=".5" stop-color="#f8efd8"/><stop offset="1" stop-color="#e2d2b0"/></linearGradient>
+        <linearGradient id="gRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a44"/><stop offset="1" stop-color="#26332e"/></linearGradient>
+      </defs>
+      <circle cx="300" cy="38" r="20" fill="#f2b134" opacity=".9"/>
+      <g fill="#0a3f2e" opacity=".55"><path d="M0 150 Q40 128 80 150 T160 150 T240 150 T320 150 T400 150 V175 H0Z"/></g>
+      <!-- palms -->
+      <g stroke="#0a3a2a" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M22 175 Q26 140 20 112"/><path d="M20 112 Q6 106 -2 112M20 112 Q10 98 2 96M20 112 Q26 96 36 94M20 112 Q36 104 44 110"/>
+        <path d="M338 175 Q334 142 340 116"/><path d="M340 116 Q354 110 362 116M340 116 Q350 102 358 100M340 116 Q334 100 324 98M340 116 Q324 108 316 114"/>
+      </g>
+      <!-- road -->
+      <path d="M0 175 H360 V210 H0Z" fill="url(#gRoad)"/>
+      <path d="M150 210 L170 175 H190 L210 210Z" fill="#2f3f39"/>
+      <g stroke="#f2b134" stroke-width="3" stroke-dasharray="10 8"><path d="M180 178 V210"/></g>
+      <!-- pillars -->
+      <rect x="52" y="78" width="46" height="97" rx="3" fill="url(#gStone)"/>
+      <rect x="262" y="78" width="46" height="97" rx="3" fill="url(#gStone)"/>
+      <rect x="46" y="70" width="58" height="10" rx="3" fill="#d9c79f"/>
+      <rect x="256" y="70" width="58" height="10" rx="3" fill="#d9c79f"/>
+      <rect x="46" y="168" width="58" height="9" rx="2" fill="#cdb98c"/>
+      <rect x="256" y="168" width="58" height="9" rx="2" fill="#cdb98c"/>
+      <g stroke="#c9b68b" stroke-width="1.5"><path d="M52 100H98M52 122H98M52 144H98M262 100H308M262 122H308M262 144H308"/></g>
+      <!-- arch -->
+      <path d="M46 72 Q180 -6 314 72 V92 Q180 24 46 92Z" fill="url(#gStone)" stroke="#cdb98c" stroke-width="1.5"/>
+      <path d="M98 78 Q180 38 262 78 V84 Q180 48 98 84Z" fill="#0f6b4f"/>
+      <!-- crescent -->
+      <circle cx="180" cy="22" r="10" fill="#f2b134"/><circle cx="184" cy="19" r="8.5" fill="#0d5a43"/>
+      <!-- sign -->
+      <rect x="104" y="92" width="152" height="44" rx="8" fill="#0b4d39" stroke="#f2b134" stroke-width="2.5"/>
+      <text x="180" y="111" text-anchor="middle" font-size="12" fill="#ffe3a3" font-family="Segoe UI,Tahoma,Arial,sans-serif">أهلاً بكم في</text>
+      <text x="180" y="129" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Segoe UI,Tahoma,Arial,sans-serif">مدخل الزبير</text>
+      <!-- lamps -->
+      <g fill="#f2b134"><circle cx="75" cy="64" r="5"/><circle cx="285" cy="64" r="5"/></g>
+    </svg>
+    <h1>احنا بخدمتك</h1>
+    <p class="tag">نوصلك، نجيبلك، ونخدمك بالزبير</p>
+    <p class="welcome" id="heroWelcome"></p>
+    <p class="hello" id="helloMsg" hidden></p>
+  </header>
+  <button type="button" class="send" id="installBtn" hidden style="margin-top:12px">📲 ثبّت تطبيق احنا بخدمتك على تلفونك</button>
+
+  <section id="login" hidden>
+    <h2>ادخل باسمك</h2>
+    <p class="note" style="margin-top:0">اكتب اسمك مرة وحدة بس، وبعدها تطلب بدون ما تعيد كتابته.</p>
+    <label for="lname">اسمك</label>
+    <input id="lname" autocomplete="name" placeholder="مثال: أحمد">
+    <button type="button" class="send" id="enter">دخول</button>
+    <p class="msg" id="lmsg" role="alert"></p>
+    <button type="button" class="link" id="ownerLink" hidden>دخول المالك</button>
+    <div id="ownerLogin" hidden>
+      <label for="oemail">البريد</label><input id="oemail" type="email" autocomplete="username">
+      <label for="opass">كلمة المرور</label><input id="opass" type="password" autocomplete="current-password">
+      <button type="button" class="send" id="ownerEnter" style="font-size:16px;padding:12px">دخول المالك</button>
+      <p class="msg" id="omsg" role="alert"></p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+  <p class="who"><b id="whoName"></b> · <button type="button" class="link" id="logout">تغيير الاسم</button></p>
+
+  <h2>شنو تحتاج؟</h2>
+  <div class="services" id="services">
+    <button type="button" class="svc" aria-pressed="false" data-name="توصيل أغراض"><b>توصيل أغراض</b><span>من مكان لمكان</span></button>
+    <button type="button" class="svc" aria-pressed="false" data-name="مشوار"><b>مشوار</b><span>نوصلك لمكان قريب</span></button>
+    <button type="button" class="svc" aria-pressed="false" data-name="شراء من السوق"><b>شراء من السوق</b><span>نشتري ونجيبلك</span></button>
+    <button type="button" class="svc" aria-pressed="false" data-name="خدمة ثانية"><b>خدمة ثانية</b><span>اكتب شنو تريد</span></button>
+  </div>
+
+  <h2>السعر</h2>
+  <table>
+    <tr><td>أي رحلة أو توصيل داخل الزبير</td><td>2,500 د.ع</td></tr>
+  </table>
+
+  <h2>تفاصيل الطلب</h2>
+  <label for="from">من وين؟</label><select id="from"></select>
+  <label for="to">وين تريد توصل؟</label><select id="to"></select>
+  <label for="addr">عنوان دقيق أو أقرب نقطة دالة</label><input id="addr">
+  <button type="button" class="locbtn" id="locBtn">📍 حدد موقعي الحالي (حتى يوصلك السائق بسهولة)</button>
+  <p class="msg" id="locMsg" style="margin-top:6px"></p>
+  <div id="mapBox" hidden>
+    <iframe id="mapFrame" title="موقعك على الخريطة" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <a id="mapLink" target="_blank" rel="noopener">افتح موقعك بخرائط جوجل</a>
+  </div>
+  <label for="desc">شنو تريد بالضبط؟</label><textarea id="desc"></textarea>
+
+  <button type="button" class="send" id="send">أرسل الطلب</button>
+  <p class="msg" id="msg" role="alert"></p>
+  <div class="driver" id="driverBox" hidden>
+    <b>🚗 رقم السائق: <span class="num" id="driverNum"></span></b>
+    <div class="contact"><a class="wa" id="driverWa" target="_blank" rel="noopener">واتساب السائق</a><a class="call" id="driverCall">اتصل بالسائق</a></div>
+  </div>
+  <p class="note" style="margin-bottom:0">ما عندك رصيد بالتلفون؟ راسلنا على واتساب، يشتغل بالإنترنت بدون رصيد مكالمات.</p>
+  <div class="contact">
+    <a class="wa" href="https://wa.me/9647818549074?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AE%D8%AF%D9%85%D8%A9%20%D9%85%D9%86%20%D8%A7%D8%AD%D9%86%D8%A7%20%D8%A8%D8%AE%D8%AF%D9%85%D8%AA%D9%83" target="_blank" rel="noopener">راسلنا على واتساب</a>
+    <a class="call" href="tel:07818549074">اتصل بنا</a>
+  </div>
+  <p class="note">الخدمة داخل الزبير فقط. الأجرة 2,500 دينار ثابتة لكل رحلة، ووقت الانتظار حوالي 10 دقايق لحين وصول السائق. ثمن الأغراض (إن وجد) يدفعه الزبون عند الاستلام.</p>
+  <div id="chatSec" hidden>
+    <h2>محادثتك مع السائق</h2>
+    <div id="chatBox" class="chat"></div>
+    <div class="chatrow"><input id="chatIn" placeholder="اكتب رسالة للسائق..."><button type="button" id="chatSend">إرسال</button></div>
+    <p class="note" style="margin-top:6px">المحادثة خاصة بينك وبين السائق فقط. خلّي الصفحة مفتوحة حتى تصلك رسالة السائق.</p>
+  </div>
+  <h2>طلباتي السابقة</h2>
+  <div id="history"></div>
+  <button type="button" class="link" id="clearHist" hidden>مسح السجل من جهازي</button>
+</div>
+<section id="owner" hidden>
+  <h2>👑 وضع المالك</h2>
+  <div id="convList"></div>
+  <div id="convView" hidden>
+    <button type="button" class="link" id="convBack">رجوع للقائمة</button>
+    <p id="convTitle" style="font-weight:700;margin:8px 0"></p>
+    <div id="ownerChat" class="chat" style="margin-top:8px"></div>
+    <div class="quick"><button type="button" id="qArrive">وصلت 🚗</button><button type="button" id="q5">خلال 5 دقايق</button></div>
+    <div class="chatrow"><input id="ownerIn" placeholder="اكتب رسالة للزبون..."><button type="button" id="ownerSend">إرسال</button></div>
+  </div>
+  <button type="button" class="link" id="ownerOut" style="margin-top:14px">خروج المالك</button>
+</section>
+<div id="arrived" class="banner" hidden><span>🚗 السائق وصل عندك!</span><button type="button" id="arrivedOk">تمام</button></div>
+</main>
+
+<script>
+// اسم قناة الإشعارات: غيّره لاسم طويل وسري خاص بيك (حروف إنكليزية وأرقام فقط)
+// نفس الاسم لازم تكتبه بتطبيق ntfy على تلفونك
+// رابط Google Apps Script لتسجيل الطلبات بجدول (اتركه فارغ إذا ما تريد)
+// رقم السائق (يظهر للزبون بعد الطلب للاتصال أو الواتساب)
+var DRIVER_PHONE = "07818549074";
+var SHEETS_URL = "";
+
+// إعدادات Firebase للمحادثة (الصقها من لوحة Firebase، واتركها null إذا ما تريد المحادثة)
+var FIREBASE_CONFIG = null;
+var FB = {ready:false, db:null, auth:null, uid:null, owner:false};
+
+var NTFY_TOPIC = "khidma-CHANGE-ME-7f3k9x2qm8";
+
+// قائمة المناطق: عدّلها وزيد أو احذف حسب منطقتك
+var AREAS = [
+  "البايب",
+  "براحة النقيب",
+  "الدريهمية",
+  "خويسات",
+  "حي الأندلس",
+  "حي الخليج العربي",
+  "حي الزهراء",
+  "حي النهضة",
+  "حي الفاروق",
+  "حي الأمل",
+  "حي الجمهورية",
+  "حي السكك",
+  "حي العرب",
+  "الكوت",
+  "الشمال",
+  "الرشيدية (الأولى والثانية)",
+  "حي المعلمين",
+  "حي الحسين",
+  "حي الشهداء",
+  "حي العسكري",
+  "حي الضباط",
+  "حي الأسرة",
+  "حي الشيوخ",
+  "دور الصحفيين",
+  "الميصة",
+  "ديم خزام",
+  "البحث",
+  "كراج العلي",
+  "القمارة"
+];
+var OTHER = "منطقة ثانية (اكتب اسمها)";
+["from","to"].forEach(function(id){
+  var sel = document.getElementById(id);
+  var ph = document.createElement("option");
+  ph.value = ""; ph.textContent = "اختر...";
+  sel.appendChild(ph);
+  AREAS.forEach(function(a){
+    var o = document.createElement("option");
+    o.value = a; o.textContent = a;
+    sel.appendChild(o);
+  });
+  var oo = document.createElement("option");
+  oo.value = OTHER; oo.textContent = OTHER;
+  sel.appendChild(oo);
+  var inp = document.createElement("input");
+  inp.id = id + "Other"; inp.placeholder = "اكتب اسم منطقتك بالزبير";
+  inp.style.display = "none"; inp.style.marginTop = "8px";
+  sel.insertAdjacentElement("afterend", inp);
+  sel.addEventListener("change", function(){
+    inp.style.display = sel.value === OTHER ? "block" : "none";
+  });
+});
+
+
+// ===== تسجيل الدخول (يُحفظ على جهاز الزبون) =====
+var profile = null;
+function loadProfile(){ try{ var v = localStorage.getItem("khidma_profile"); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function saveProfile(p){ try{ localStorage.setItem("khidma_profile", JSON.stringify(p)); }catch(e){} }
+function clearProfile(){ try{ localStorage.removeItem("khidma_profile"); }catch(e){} }
+function render(){
+  var owner = FB.ready && FB.owner;
+  document.getElementById("login").hidden = !!profile || owner;
+  document.getElementById("app").hidden = !profile || owner;
+  document.getElementById("owner").hidden = !owner;
+  document.getElementById("whoName").textContent = profile ? profile.name : "";
+  var hw = document.getElementById("heroWelcome"), hm = document.getElementById("helloMsg");
+  hw.textContent = "تحتاج توصيلة، تريد غرض يوصلك، أو شي من السوق؟ اطلبه من هنا بدقيقة، والسائق يكون عندك خلال 10 دقايق. أي رحلة داخل الزبير بـ 2,500 دينار فقط.";
+  if(profile && !owner){ hm.textContent = "أهلاً وسهلاً بيك يا " + profile.name + " 🌟 نورت احنا بخدمتك، تأمر أمر!"; hm.hidden = false; }
+  else { hm.textContent = ""; hm.hidden = true; }
+  document.getElementById("chatSec").hidden = !(FB.ready && !FB.owner && profile);
+  if(FB.ready){
+    if(owner){ ownerInit(); } else { detachOwner(); }
+    if(!owner && profile){ attachCustomerChat(); } else { detachCustomerChat(); }
+  }
+}
+document.getElementById("enter").addEventListener("click", function(){
+  var m = document.getElementById("lmsg");
+  var name = document.getElementById("lname").value.trim().replace(/\s+/g," ");
+  if(name.length < 2){ m.textContent = "اكتب اسمك حتى تدخل."; m.className = "msg err"; return; }
+  profile = {name:name};
+  saveProfile(profile); m.textContent = ""; render();
+});
+document.getElementById("logout").addEventListener("click", function(){
+  clearProfile(); profile = null;
+  if(FB.auth && !FB.owner){ detachCustomerChat(); FB.ready = false; FB.auth.signOut(); }
+  render();
+});
+profile = loadProfile();
+if(profile){ profile = {name:profile.name}; saveProfile(profile); }
+document.getElementById("lname").addEventListener("keydown", function(e){ if(e.key === "Enter") document.getElementById("enter").click(); });
+render();
+
+var chosen = "";
+var btns = document.querySelectorAll(".svc");
+btns.forEach(function(b){
+  b.addEventListener("click", function(){
+    btns.forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    b.setAttribute("aria-pressed","true");
+    chosen = b.getAttribute("data-name");
+  });
+});
+
+
+// ===== سجل الطلبات (يُحفظ على جهاز الزبون فقط) =====
+function loadHist(){ try{ var v = localStorage.getItem("khidma_history"); var a = v ? JSON.parse(v) : []; return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function saveHist(a){ try{ localStorage.setItem("khidma_history", JSON.stringify(a.slice(0,30))); }catch(e){} }
+function addHist(o){ var a = loadHist(); a.unshift(o); saveHist(a); renderHist(); }
+function renderHist(){
+  var box = document.getElementById("history");
+  var a = loadHist();
+  box.textContent = "";
+  document.getElementById("clearHist").hidden = a.length === 0;
+  if(!a.length){ var p = document.createElement("p"); p.className = "empty"; p.textContent = "ما عندك طلبات سابقة بعد."; box.appendChild(p); return; }
+  a.forEach(function(o){
+    var d = document.createElement("div"); d.className = "h-item";
+    var top = document.createElement("div"); top.className = "top";
+    var t1 = document.createElement("span"); t1.textContent = o.service;
+    var t2 = document.createElement("span"); t2.className = "time"; t2.textContent = o.time;
+    top.appendChild(t1); top.appendChild(t2); d.appendChild(top);
+    var l1 = document.createElement("p"); l1.textContent = "من " + o.from + " إلى " + o.to; d.appendChild(l1);
+    var l2 = document.createElement("p"); l2.textContent = o.desc + " · الأجرة 2,500 دينار"; d.appendChild(l2);
+    var b = document.createElement("button"); b.type = "button"; b.className = "link again"; b.textContent = "اطلب مرة ثانية";
+    b.addEventListener("click", function(){ reorder(o); });
+    d.appendChild(b); box.appendChild(d);
+  });
+}
+function reorder(o){
+  btns.forEach(function(x){ var on = x.getAttribute("data-name") === o.service; x.setAttribute("aria-pressed", on ? "true" : "false"); if(on) chosen = o.service; });
+  [["from",o.from,"fromOther"],["to",o.to,"toOther"]].forEach(function(r){
+    var sel = document.getElementById(r[0]), inp = document.getElementById(r[2]);
+    if(AREAS.indexOf(r[1]) >= 0){ sel.value = r[1]; inp.style.display = "none"; }
+    else { sel.value = OTHER; inp.value = r[1]; inp.style.display = "block"; }
+  });
+  document.getElementById("addr").value = o.addr || "";
+  document.getElementById("desc").value = o.desc;
+  document.getElementById("from").scrollIntoView({behavior:"smooth", block:"center"});
+}
+document.getElementById("clearHist").addEventListener("click", function(){
+  try{ localStorage.removeItem("khidma_history"); }catch(e){}
+  renderHist();
+});
+
+
+
+// ===== موقع الزبون =====
+var myLoc = null;
+document.getElementById("locBtn").addEventListener("click", function(){
+  var m = document.getElementById("locMsg");
+  if(!navigator.geolocation){ m.textContent = "جهازك ما يدعم تحديد الموقع، اكتب العنوان يدوياً."; m.className = "msg err"; return; }
+  m.textContent = "جاري تحديد موقعك..."; m.className = "msg ok";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    myLoc = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    m.textContent = "تم تحديد موقعك ✅ راح يوصل للسائق مع الطلب."; m.className = "msg ok";
+    var la = myLoc.lat, ln = myLoc.lng, dx = 0.004, dy = 0.003;
+    document.getElementById("mapFrame").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + (ln-dx) + "," + (la-dy) + "," + (ln+dx) + "," + (la+dy) + "&layer=mapnik&marker=" + la + "," + ln;
+    document.getElementById("mapLink").href = "https://www.google.com/maps?q=" + la + "," + ln;
+    document.getElementById("mapBox").hidden = false;
+  }, function(){
+    myLoc = null; document.getElementById("mapBox").hidden = true;
+    m.textContent = "ما قدرنا نحدد موقعك. فعّل الموقع (GPS) واسمح للمتصفح، أو اكتب العنوان يدوياً."; m.className = "msg err";
+  }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+});
+
+// ===== المحادثة (Firebase) =====
+function ts(){ return firebase.database.ServerValue.TIMESTAMP; }
+function ping(title, message){
+  try{ fetch("https://ntfy.sh", {method:"POST", body: JSON.stringify({topic:NTFY_TOPIC, title:title, message:message, priority:4, tags:["bell"]})}); }catch(e){}
+}
+function addBubble(box, m, mine){
+  var d = document.createElement("div");
+  d.className = "bubble " + (mine ? "mine" : "theirs");
+  String(m.text || "").split(/(https:\/\/[^\s]+)/g).forEach(function(part){
+    if(/^https:\/\//.test(part)){
+      var a = document.createElement("a"); a.href = part; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = part.indexOf("/maps/dir/") >= 0 ? "🧭 اتجاهات للموقع" : (part.indexOf("google.com/maps") >= 0 ? "📍 افتح الموقع بالخريطة" : part);
+      d.appendChild(a);
+    } else if(part){ d.appendChild(document.createTextNode(part)); }
+  });
+  var t = document.createElement("span"); t.className = "t";
+  t.textContent = m.ts ? new Date(m.ts).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}) : "";
+  d.appendChild(t);
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function sendCust(text, kind){
+  if(!FB.ready || !profile || FB.owner) return Promise.reject(new Error("no"));
+  var uid = FB.uid;
+  return FB.db.ref("chats/" + uid + "/msgs").push({from:"c", text:text, kind:kind || "msg", ts:ts()}).then(function(){
+    return FB.db.ref("convs/" + uid).update({name:profile.name, last:text.slice(0,80), ts:ts(), unread:true});
+  }).then(function(){
+    ping(kind === "order" ? "طلب جديد" : "رسالة جديدة", "افتح التطبيق لتشوف التفاصيل");
+  });
+}
+function askNotif(){ try{ if("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }catch(e){} }
+
+var custRef = null;
+function attachCustomerChat(){
+  if(custRef || !FB.ready || FB.owner || !profile) return;
+  var box = document.getElementById("chatBox"); box.textContent = "";
+  var loaded = false;
+  custRef = FB.db.ref("chats/" + FB.uid + "/msgs").limitToLast(100);
+  custRef.on("child_added", function(snap){
+    var m = snap.val();
+    addBubble(box, m, m.from === "c");
+    if(loaded && m.from === "o"){
+      try{ if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]); }catch(e){}
+      if(m.kind === "arrived") document.getElementById("arrived").hidden = false;
+      try{ if("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification("احنا بخدمتك", {body:m.text}); }catch(e){}
+    }
+  });
+  custRef.once("value", function(){ loaded = true; });
+}
+function detachCustomerChat(){ if(custRef){ custRef.off(); custRef = null; } }
+document.getElementById("arrivedOk").addEventListener("click", function(){ document.getElementById("arrived").hidden = true; });
+document.getElementById("chatSend").addEventListener("click", function(){
+  var i = document.getElementById("chatIn"); var t = i.value.trim();
+  if(!t) return; i.value = ""; askNotif();
+  sendCust(t, "msg").catch(function(){ i.value = t; });
+});
+document.getElementById("chatIn").addEventListener("keydown", function(e){ if(e.key === "Enter") document.getElementById("chatSend").click(); });
+
+// ----- المالك -----
+var convsRef = null, convMsgs = null, curConv = null;
+function ownerInit(){
+  if(convsRef) return;
+  var list = document.getElementById("convList");
+  convsRef = FB.db.ref("convs").orderByChild("ts");
+  convsRef.on("value", function(snap){
+    var arr = [];
+    snap.forEach(function(c){ var v = c.val(); v.uid = c.key; arr.push(v); });
+    arr.reverse();
+    list.textContent = "";
+    if(!arr.length){ var p = document.createElement("p"); p.className = "empty"; p.textContent = "ما اكو محادثات أو طلبات بعد."; list.appendChild(p); return; }
+    arr.forEach(function(c){
+      var b = document.createElement("button"); b.type = "button"; b.className = "conv";
+      var n = document.createElement("b"); n.textContent = (c.unread ? "🔴 " : "") + (c.name || "زبون");
+      var l = document.createElement("span"); l.textContent = c.last || "";
+      b.appendChild(n); b.appendChild(l);
+      b.addEventListener("click", function(){ openConv(c); });
+      list.appendChild(b);
+    });
+  }, function(){
+    list.textContent = "ما كدرت أقرأ المحادثات. تأكد إن قواعد Firebase فيها UID حسابك.";
+  });
+}
+function detachOwner(){
+  if(convsRef){ convsRef.off(); convsRef = null; }
+  if(convMsgs){ convMsgs.off(); convMsgs = null; }
+  curConv = null;
+}
+function openConv(c){
+  curConv = c;
+  document.getElementById("convList").hidden = true;
+  document.getElementById("convView").hidden = false;
+  document.getElementById("convTitle").textContent = (c.name || "زبون");
+  var box = document.getElementById("ownerChat"); box.textContent = "";
+  if(convMsgs) convMsgs.off();
+  convMsgs = FB.db.ref("chats/" + c.uid + "/msgs").limitToLast(100);
+  convMsgs.on("child_added", function(snap){ var m = snap.val(); addBubble(box, m, m.from === "o"); });
+  FB.db.ref("convs/" + c.uid).update({unread:false});
+}
+function ownerSend(text, kind){
+  if(!curConv || !text) return;
+  FB.db.ref("chats/" + curConv.uid + "/msgs").push({from:"o", text:text, kind:kind || "msg", ts:ts()});
+  FB.db.ref("convs/" + curConv.uid).update({last:text.slice(0,80), ts:ts(), unread:false});
+}
+document.getElementById("convBack").addEventListener("click", function(){
+  if(convMsgs){ convMsgs.off(); convMsgs = null; }
+  curConv = null;
+  document.getElementById("convView").hidden = true;
+  document.getElementById("convList").hidden = false;
+});
+document.getElementById("qArrive").addEventListener("click", function(){ ownerSend("وصلت 🚗 السائق عند بابك، تفضل", "arrived"); });
+document.getElementById("q5").addEventListener("click", function(){ ownerSend("السائق بالطريق إلى موقعك، يوصلك خلال 5 دقايق", "msg"); });
+document.getElementById("ownerSend").addEventListener("click", function(){
+  var i = document.getElementById("ownerIn"); var t = i.value.trim(); if(!t) return; i.value = ""; ownerSend(t, "msg");
+});
+document.getElementById("ownerIn").addEventListener("keydown", function(e){ if(e.key === "Enter") document.getElementById("ownerSend").click(); });
+document.getElementById("ownerLink").addEventListener("click", function(){ document.getElementById("ownerLogin").hidden = false; });
+document.getElementById("ownerEnter").addEventListener("click", function(){
+  var m = document.getElementById("omsg"); m.textContent = "جاري الدخول..."; m.className = "msg ok";
+  FB.auth.signInWithEmailAndPassword(document.getElementById("oemail").value.trim(), document.getElementById("opass").value)
+    .then(function(){ m.textContent = ""; })
+    .catch(function(){ m.textContent = "البريد أو كلمة المرور غلط."; m.className = "msg err"; });
+});
+document.getElementById("ownerOut").addEventListener("click", function(){ detachOwner(); FB.ready = false; FB.auth.signOut(); });
+
+function initFirebase(){
+  if(!FIREBASE_CONFIG || typeof firebase === "undefined") return;
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    FB.auth = firebase.auth(); FB.db = firebase.database();
+    document.getElementById("ownerLink").hidden = false;
+    FB.auth.onAuthStateChanged(function(u){
+      if(!u){ FB.ready = false; FB.auth.signInAnonymously().catch(function(){}); return; }
+      FB.uid = u.uid; FB.owner = !u.isAnonymous; FB.ready = true; render();
+    });
+  }catch(e){}
+}
+
+renderHist();
+var sendBtn = document.getElementById("send");
+var msgEl = document.getElementById("msg");
+function show(t, cls){ msgEl.textContent = t; msgEl.className = "msg " + cls; }
+
+sendBtn.addEventListener("click", async function(){
+  var name = profile.name;
+  var from = document.getElementById("from").value;
+  if(from === OTHER) from = document.getElementById("fromOther").value.trim();
+  var to = document.getElementById("to").value;
+  if(to === OTHER) to = document.getElementById("toOther").value.trim();
+  var addr = document.getElementById("addr").value.trim();
+  var desc = document.getElementById("desc").value.trim();
+  if(!chosen){ show("اختر نوع الخدمة أولاً.", "err"); return; }
+  if(!name || !from || !to || !desc){ show("عبّي كل الحقول (وإذا اخترت منطقة ثانية اكتب اسمها).", "err"); return; }
+  sendBtn.disabled = true; show("جاري الإرسال...", "ok");
+  var mapsView = myLoc ? "https://www.google.com/maps?q=" + myLoc.lat + "," + myLoc.lng : "";
+  var mapsDir = myLoc ? "https://www.google.com/maps/dir/?api=1&destination=" + myLoc.lat + "," + myLoc.lng : "";
+  var actions = [];
+  if(myLoc) actions.push({action:"view", label:"اتجاهات للزبون", url:mapsDir, clear:false});
+  var body = {
+    topic: NTFY_TOPIC,
+    title: "طلب جديد (الزبير): " + chosen,
+    message: "الاسم: " + name + "\nمن: " + from + "\nإلى: " + to + "\nعنوان دقيق: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالوقت المطلوب: خلال 10 دقايق" + "\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView : ""),
+    priority: 4,
+    actions: actions,
+    tags: ["bell"]
+  };
+  try{
+    if(FB.ready && !FB.owner){
+      askNotif();
+      await sendCust("طلب جديد: " + chosen + "\nمن: " + from + "\nإلى: " + to + "\nعنوان: " + (addr || "-") + "\nالأجرة: 2,500 دينار\nالتفاصيل: " + desc + (myLoc ? "\nموقع الزبون: " + mapsView + "\nاتجاهات: " + mapsDir : ""), "order");
+    } else {
+      var r = await fetch("https://ntfy.sh", {method:"POST", body: JSON.stringify(body)});
+      if(!r.ok) throw new Error("fail");
+    }
+    if(SHEETS_URL){
+      try{ fetch(SHEETS_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({name:name, service:chosen, from:from, to:to, addr:addr, desc:desc, fare:2500, map:(myLoc ? "https://www.google.com/maps?q=" + myLoc.lat + "," + myLoc.lng : "")})}); }catch(e2){}
+    }
+    document.getElementById("driverBox").hidden = false;
+    show("وصل طلبك. السائق يوصلك خلال 10 دقايق تقريباً، وتقدر تتواصل ويا السائق من الرقم تحت.", "ok");
+    addHist({service:chosen, from:from, to:to, addr:addr, desc:desc, time:new Date().toLocaleString("ar-IQ",{dateStyle:"short",timeStyle:"short"})});
+    ["addr","desc","from","to","fromOther","toOther"].forEach(function(id){ document.getElementById(id).value = ""; });
+    document.getElementById("fromOther").style.display = "none";
+    document.getElementById("toOther").style.display = "none";
+    myLoc = null; document.getElementById("locMsg").textContent = "";
+    document.getElementById("mapBox").hidden = true; document.getElementById("mapFrame").removeAttribute("src");
+  }catch(e){
+    show("ما وصل الطلب. تأكد من الإنترنت وجرب مرة ثانية.", "err");
+  }
+  sendBtn.disabled = false;
+});
+
+initFirebase();
+(function(){
+  var d = String(DRIVER_PHONE).replace(/\D/g,"").replace(/^964/,"").replace(/^0/,"");
+  document.getElementById("driverNum").textContent = "0" + d;
+  document.getElementById("driverCall").href = "tel:0" + d;
+  document.getElementById("driverWa").href = "https://wa.me/964" + d;
+})();
+
+// ===== تثبيت كتطبيق =====
+if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+var deferredInstall = null;
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); deferredInstall = e;
+  document.getElementById("installBtn").hidden = false;
+});
+document.getElementById("installBtn").addEventListener("click", async function(){
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall = null;
+  document.getElementById("installBtn").hidden = true;
+});
+window.addEventListener("appinstalled", function(){ document.getElementById("installBtn").hidden = true; });
+</script>
+</body>
+</html>
